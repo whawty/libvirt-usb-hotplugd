@@ -2,10 +2,15 @@ on:
   release:
     types: [created]
 
+permissions:
+  contents: read
+
 jobs:
   releases-matrix:
     name: Release Go Binary
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # upload the binaries to the release
     strategy:
       matrix:
         goos: [linux]
@@ -16,12 +21,15 @@ jobs:
           goarm: "7"
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: wangyoucao577/go-release-action@v1
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         goos: ${{ matrix.goos }}
         goarch: ${{ matrix.goarch }}
         goarm: ${{ matrix.goarm }}
+        goversion: '1.27'
         project_path: "."
         binary_name: "whawty-libvirt-usb-hotplugd"
         pre_command: export CGO_ENABLED=0
